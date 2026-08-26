@@ -1,0 +1,10 @@
+{
+  "project_intro": "基于 Go 实现的网络数据包取证与协议重组分析 Web 项目，一款后端服务，完成 PCAP 采集解析、案件管理、流量索引与不可变证据链生成。",
+  "mode": "service",
+  "start": "go run ./cmd/forensicsd",
+  "workdir": ".",
+  "env": {"HTTP_ADDR": ":18080"},
+  "ready_url": "http://127.0.0.1:18080/healthz",
+  "ready_status": [200],
+  "startup_timeout": 30
+}
