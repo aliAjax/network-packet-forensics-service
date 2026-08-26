@@ -24,8 +24,10 @@ func (s *FragmentSet) Add(f Fragment) error {
 		return fmt.Errorf("fragment_too_large")
 	}
 	s.parts = append(s.parts, f)
+	// f.Offset is in 8-byte units (RFC 791 fragment offset); the final fragment
+	// (More=false) fixes the total datagram length in bytes.
 	if !f.More {
-		s.total = int(f.Offset) + len(f.Payload)
+		s.total = int(f.Offset)*8 + len(f.Payload)
 	}
 	return nil
 }
@@ -35,7 +37,7 @@ func (s *FragmentSet) Assemble() []byte {
 	defer s.mu.Unlock()
 	out := make([]byte, s.total)
 	for _, p := range s.parts {
-		n := int(p.Offset)
+		n := int(p.Offset) * 8
 		copy(out[n:n+len(p.Payload)], p.Payload)
 	}
 	return out
