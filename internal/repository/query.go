@@ -8,7 +8,7 @@ import (
 func (r *Memory) QueryFlows(q domain.FlowQuery) []domain.Flow {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	var out []domain.Flow
+	out := []domain.Flow{}
 	for _, f := range r.Flows {
 		if q.Accept(f) {
 			out = append(out, f)
@@ -28,8 +28,10 @@ func (r *Memory) CaptureStats(id string) map[string]int64 {
 		packets++
 		bytes += int64(len(p.Payload))
 	}
+	stats := map[string]int64{"indexed_packets": packets, "indexed_bytes": bytes}
 	if c, ok := r.Captures[id]; ok {
-		return map[string]int64{"packets": int64(c.PacketCount), "bytes": c.ByteCount, "indexed_packets": packets, "indexed_bytes": bytes}
+		stats["packets"] = int64(c.PacketCount)
+		stats["bytes"] = c.ByteCount
 	}
-	return nil
+	return stats
 }

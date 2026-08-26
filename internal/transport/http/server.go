@@ -27,6 +27,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("/api/v1/cases/report/", s.report)
 	mux.HandleFunc("/api/v1/flows", s.flows)
 	mux.HandleFunc("/api/v1/captures/ingest", s.ingest)
+	mux.HandleFunc("/api/v1/captures/", s.captureAction)
 	return withRequestID(withBodyLimit(logging(mux, s.Metrics), 16<<20))
 }
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
@@ -113,6 +114,17 @@ func (s *Server) ingest(w http.ResponseWriter, r *http.Request) {
 	s.Metrics.Packets.Add(int64(c.PacketCount))
 	s.Metrics.Flows.Add(int64(len(flows)))
 	write(w, 202, map[string]any{"capture": c, "flows": flows})
+}
+func (s *Server) captureAction(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimPrefix(r.URL.Path, "/api/v1/captures/")
+	parts := strings.Split(path, "/")
+	id := parts[0]
+	if len(parts) == 2 && parts[1] == "stats" {
+		stats := s.App.CaptureStats(id)
+		write(w, 200, map[string]any{"capture_id": id, "stats": stats})
+		return
+	}
+	errorJSON(w, 404, "capture_action_not_found")
 }
 func (s *Server) flows(w http.ResponseWriter, r *http.Request) {
 	expr := r.URL.Query().Get("filter")

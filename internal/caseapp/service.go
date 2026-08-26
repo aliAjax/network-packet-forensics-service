@@ -144,3 +144,4 @@ func (s *Service) AddAnnotation(caseID, author, text string) (domain.Case, error
 	c.Version++
 	return c, s.Repo.PutCase(c)
 }
+func (s *Service) CaptureStats(id string) map[string]int64 { return s.Repo.CaptureStats(id) }

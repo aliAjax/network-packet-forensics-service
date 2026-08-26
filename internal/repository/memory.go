@@ -16,7 +16,13 @@ type Memory struct {
 }
 
 func New() *Memory {
-	return &Memory{}
+	return &Memory{
+		Captures: map[string]domain.Capture{},
+		Cases:    map[string]domain.Case{},
+		Flows:    map[string]domain.Flow{},
+		Packets:  map[int]domain.Packet{},
+		Verdicts: map[string]domain.Verdict{},
+	}
 }
 func (r *Memory) PutCapture(c domain.Capture) { r.mu.Lock(); defer r.mu.Unlock(); r.Captures[c.ID] = c }
 func (r *Memory) GetCapture(id string) (domain.Capture, bool) {
@@ -65,7 +71,7 @@ func (r *Memory) PutFlow(f domain.Flow) { r.mu.Lock(); defer r.mu.Unlock(); r.Fl
 func (r *Memory) ListFlows() []domain.Flow {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	var out []domain.Flow
+	out := []domain.Flow{}
 	for _, f := range r.Flows {
 		out = append(out, f)
 	}

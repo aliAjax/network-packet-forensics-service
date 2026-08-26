@@ -143,7 +143,11 @@ type MemoryIndex struct {
 }
 
 func NewMemoryIndex() *MemoryIndex {
-	return &MemoryIndex{}
+	return &MemoryIndex{
+		Flows:         map[string]Flow{},
+		Packets:       map[int]Packet{},
+		Conversations: map[string]Conversation{},
+	}
 }
 func (i *MemoryIndex) PutFlow(f Flow) { i.mu.Lock(); defer i.mu.Unlock(); i.Flows[f.ID] = f }
 func (i *MemoryIndex) ListFlows() []Flow {

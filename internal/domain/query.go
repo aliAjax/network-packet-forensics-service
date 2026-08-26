@@ -38,7 +38,7 @@ type EvidenceSummary struct {
 }
 
 func SummarizeEvidence(items []EvidenceItem) EvidenceSummary {
-	s := EvidenceSummary{}
+	s := EvidenceSummary{ByKind: map[string]int{}}
 	if len(items) > 0 {
 		s.CaseID = items[0].CaseID
 		s.Root = items[len(items)-1].Digest
