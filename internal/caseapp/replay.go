@@ -1,7 +1,6 @@
 package caseapp
 
 import (
-	"context"
 	"example.com/network-forensics/internal/domain"
 	"fmt"
 	"sort"
@@ -24,10 +23,6 @@ func (s *Service) Replay(caseID string) (ReplayResult, error) {
 	}
 	start := time.Now()
 	res := ReplayResult{CaseID: c.ID, StartedAt: start}
-	ctx, _ := context.WithTimeout(context.Background(), time.Nanosecond)
-	if ctx.Err() != nil {
-		return res, nil
-	}
 	for _, id := range c.CaptureIDs {
 		cap, ok := s.Repo.GetCapture(id)
 		if !ok {
