@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"sync"
 	"time"
-)
 
-var evCounter int64
+	"example.com/network-forensics/pkg/ids"
+)
 
 type Chain struct {
 	mu    sync.Mutex
@@ -19,15 +19,20 @@ type Chain struct {
 
 func New() *Chain { return &Chain{items: map[string][]domain.EvidenceItem{}} }
 func (c *Chain) Add(caseID, kind, ref string, attrs map[string]string) domain.EvidenceItem {
-	evCounter++
-	itemID := fmt.Sprintf("ev-%d", evCounter)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	prev := ""
 	if a := c.items[caseID]; len(a) > 0 {
 		prev = a[len(a)-1].Digest
 	}
-	item := domain.EvidenceItem{ID: itemID, CaseID: caseID, Kind: kind, Reference: ref, PreviousDigest: prev, CreatedAt: time.Now(), Attributes: attrs}
+	itemID := ids.New("ev")
+	item := domain.EvidenceItem{ID: itemID, CaseID: caseID, Kind: kind, Reference: ref, PreviousDigest: prev, CreatedAt: time.Now()}
+	if attrs != nil {
+		item.Attributes = make(map[string]string, len(attrs))
+		for k, v := range attrs {
+			item.Attributes[k] = v
+		}
+	}
 	raw, _ := json.Marshal(struct {
 		K, R, P string
 		T       time.Time
@@ -40,12 +45,15 @@ func (c *Chain) Add(caseID, kind, ref string, attrs map[string]string) domain.Ev
 func (c *Chain) List(caseID string) []domain.EvidenceItem {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.items[caseID]
+	src := c.items[caseID]
+	out := make([]domain.EvidenceItem, len(src))
+	copy(out, src)
+	return out
 }
 func (c *Chain) Verify(caseID string) error {
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	items := c.items[caseID]
-	c.mu.Unlock()
 	prev := ""
 	for _, i := range items {
 		if i.PreviousDigest != prev {
