@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: Network Forensics API
+  version: 1.0.0
+paths:
+  /healthz:
+    get: {responses: {"200": {description: ok}}}
+  /api/v1/cases:
+    get: {responses: {"200": {description: list}}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CreateCase'}}}}
+      responses: {"201": {description: created}}
+  /api/v1/captures/ingest:
+    post:
+      parameters: [{name: case_id, in: query, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/vnd.tcpdump.pcap: {schema: {type: string, format: binary}}}}
+      responses: {"202": {description: accepted}}
+  /api/v1/cases/{id}/seal:
+    post:
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: sealed}}
+components:
+  schemas:
+    CreateCase: {type: object, required: [name], properties: {name: {type: string}}}
