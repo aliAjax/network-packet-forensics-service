@@ -1,0 +1,5 @@
+http_addr: ":8090"
+limits:
+  max_packet_bytes: 4194304
+  max_body_bytes: 16777216
+  max_packets_per_capture: 100000
