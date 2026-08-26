@@ -32,7 +32,7 @@ type StreamStats struct {
 
 func (s *Stream) Stats() StreamStats {
 	s.mu.Lock()
-	defer s.mu.Lock()
+	defer s.mu.Unlock()
 	n := 0
 	for _, x := range s.Segments {
 		n += len(x.Payload)

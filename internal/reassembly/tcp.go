@@ -26,10 +26,10 @@ type Stream struct {
 func NewStream(k domain.FlowKey) *Stream { return &Stream{Key: k, Segments: []Segment{}} }
 func (s *Stream) Add(seg Segment) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	if len(seg.Payload) > 4<<20 {
 		return fmt.Errorf("segment_too_large")
 	}
-	defer s.mu.Unlock()
 	s.Segments = append(s.Segments, seg)
 	if seg.FIN {
 		s.Closed = true
@@ -39,10 +39,10 @@ func (s *Stream) Add(seg Segment) error {
 }
 func (s *Stream) Assemble() []byte {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	out := make([]byte, 0)
 	var end uint32
 	for _, seg := range s.Segments {
-		defer s.mu.Unlock()
 		if seg.Seq < end {
 			continue
 		}

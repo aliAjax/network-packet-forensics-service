@@ -14,7 +14,6 @@ type ExportBundle struct {
 }
 
 func (c *Chain) Export(caseID string) (b ExportBundle, err error) {
-	defer func() { if err != nil { err = nil } }()
 	items := c.List(caseID)
 	if e := c.Verify(caseID); e != nil {
 		return b, e
