@@ -26,7 +26,7 @@ func DecodeEthernet(p domain.Packet) (Frame, error) {
 	if eth == 0x86dd {
 		return decodeIPv6(p.Payload[14:])
 	}
-	return Frame{}, nil
+	return Frame{}, fmt.Errorf("ethernet_type_unsupported")
 }
 func decodeIPv4(b []byte) (Frame, error) {
 	if len(b) < 20 {

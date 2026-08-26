@@ -29,7 +29,7 @@ func (l Limits) Validate() error {
 }
 func (l Limits) AcceptPacket(size uint32, count int, bytes int64) error {
 	if size > l.MaxPacketBytes {
-		return nil
+		return fmt.Errorf("packet_bytes_limit_exceeded")
 	}
 	if count >= l.MaxPackets {
 		return fmt.Errorf("packet_count_limit_exceeded")
